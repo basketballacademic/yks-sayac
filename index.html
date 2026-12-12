@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>YKS Birlikte Çalış</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0b1220; }
+  #sahne { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  body {
+    font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+    color: #f1f5f9;
+    background: radial-gradient(1200px 800px at 20% 10%, #1e3a5f 0%, transparent 60%),
+                radial-gradient(1000px 700px at 90% 90%, #3b1d4a 0%, transparent 60%),
+                #0b1220;
+    transition: background 2s;
+  }
+  body.mola { background: radial-gradient(1200px 800px at 20% 10%, #14532d 0%, transparent 60%), radial-gradient(1000px 700px at 90% 90%, #164e63 0%, transparent 60%), #0b1512; }
+  body.deneme { background: radial-gradient(1200px 800px at 20% 10%, #7c2d12 0%, transparent 60%), radial-gradient(1000px 700px at 90% 90%, #4c0519 0%, transparent 60%), #160b0b; }
+  .ust { position: absolute; top: 40px; left: 60px; right: 60px; display: flex; justify-content: space-between; align-items: center; font-size: 30px; opacity: .9; }
+  .ust b { font-weight: 700; letter-spacing: 1px; }
+  .rozet { background: rgba(255,255,255,.1); padding: 10px 22px; border-radius: 40px; }
+  .canli::before { content: ""; display: inline-block; width: 14px; height: 14px; background: #ef4444; border-radius: 50%; margin-right: 10px; animation: nabiz 1.6s infinite; }
+  @keyframes nabiz { 50% { opacity: .3; } }
+
+  .orta { position: absolute; left: 60px; top: 170px; width: 1180px; height: 760px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .evre { font-size: 52px; font-weight: 600; letter-spacing: 6px; text-transform: uppercase; opacity: .9; }
+  .sayac { font-size: 300px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; text-shadow: 0 10px 60px rgba(0,0,0,.5); }
+  .cubuk { width: 900px; height: 16px; background: rgba(255,255,255,.12); border-radius: 10px; overflow: hidden; margin-top: 20px; }
+  .cubuk div { height: 100%; width: 0; background: linear-gradient(90deg, #60a5fa, #a78bfa); transition: width 1s linear; }
+  body.mola .cubuk div { background: linear-gradient(90deg, #4ade80, #22d3ee); }
+  body.deneme .cubuk div { background: linear-gradient(90deg, #fb923c, #f43f5e); }
+  .alt-bilgi { margin-top: 34px; font-size: 32px; opacity: .8; text-align: center; line-height: 1.5; }
+
+  .yan { position: absolute; right: 60px; top: 140px; width: 560px; bottom: 60px; display: flex; flex-direction: column; gap: 24px; }
+  .kart { background: rgba(15,23,42,.55); border: 1px solid rgba(255,255,255,.08); border-radius: 22px; padding: 24px 28px; backdrop-filter: blur(6px); }
+  .kart h3 { font-size: 24px; font-weight: 600; opacity: .7; margin-bottom: 14px; letter-spacing: 1px; }
+  .calisan-liste { flex: 1; overflow: hidden; }
+  .calisan { font-size: 24px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.06); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .calisan span { opacity: .65; }
+  .sohbet { flex: 1.2; overflow: hidden; display: flex; flex-direction: column; }
+  .sohbet .mesajlar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+  .mesaj { font-size: 23px; padding: 5px 0; line-height: 1.35; word-break: break-word; }
+  .mesaj b { color: #93c5fd; }
+  .bos { opacity: .5; font-size: 22px; }
+  .ipucu { position: absolute; left: 60px; bottom: 50px; font-size: 26px; opacity: .65; }
+</style>
+</head>
+<body>
+<div id="sahne">
+  <div class="ust">
+    <div><b>YKS • BİRLİKTE ÇALIŞ</b> &nbsp;<span class="rozet canli">7/24 CANLI</span></div>
+    <div id="saat" class="rozet"></div>
+  </div>
+
+  <div class="orta">
+    <div class="evre" id="evre">Odak</div>
+    <div class="sayac" id="sayac">--:--</div>
+    <div class="cubuk"><div id="ilerleme"></div></div>
+    <div class="alt-bilgi" id="altBilgi"></div>
+  </div>
+
+  <div class="yan">
+    <div class="kart sohbet" style="padding:0;overflow:hidden">
+      <div id="sohbetYok" style="padding:28px" class="bos">Sohbeti göstermek için sayfa adresinin sonuna <b>?video=YAYIN_KIMLIGI</b> ekle.</div>
+      <iframe id="sohbetCerceve" style="display:none;width:100%;height:100%;border:0" allow="autoplay"></iframe>
+    </div>
+  </div>
+
+  <div class="ipucu" id="ipucu">Telefonunu uzağa koy. Sadece bir sonraki 50 dakikaya odaklan.</div>
+
+</div>
+<script>
+const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+const IPUCLARI = [
+  "Telefonunu uzağa koy. Sadece bir sonraki oturuma odaklan.",
+  "Yanlış yaptığın soruları ayrı bir deftere yaz.",
+  "Molada ekrandan uzaklaş, su iç, biraz yürü.",
+  "Bugün bitirmek istediğin konuyu sohbete !hedef ile yaz.",
+  "Paragraf her gün: az ama düzenli.",
+  "Deneme sonrası yanlış analizi, denemenin kendisi kadar önemli.",
+];
+const sesAcik = new URLSearchParams(location.search).has("ses");
+// AYARLAR (ayarlar.json ile aynı). Değiştirmek istersen sadece bu satırı düzenle:
+let ayar = { odak: 50, mola: 10, deneme: { gun: 6, bas: "10:15", dk: 165, ad: "TYT" } };
+let sonEvre = "";
+
+const iki = n => String(n).padStart(2, "0");
+const sureYaz = sn => { sn = Math.max(0, Math.ceil(sn)); const s = Math.floor(sn/3600), d = Math.floor(sn%3600/60), k = sn%60; return s ? `${s}:${iki(d)}:${iki(k)}` : `${iki(d)}:${iki(k)}`; };
+
+function bip() {
+  if (!sesAcik) return;
+  try {
+    const c = new AudioContext(), o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = 660; o.connect(g); g.connect(c.destination);
+    g.gain.setValueAtTime(.25, c.currentTime); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + 1.5);
+    o.start(); o.stop(c.currentTime + 1.5);
+  } catch (e) {}
+}
+
+function denemeBilgisi(simdi) {
+  const d = ayar.deneme; if (!d) return null;
+  const [sa, dk] = d.bas.split(":").map(Number);
+  const bas = new Date(simdi); bas.setHours(sa, dk, 0, 0);
+  bas.setDate(bas.getDate() + ((d.gun - bas.getDay() + 7) % 7));
+  const bit = new Date(bas.getTime() + d.dk * 60000);
+  // Bugün deneme günü ve deneme bittiyse bir sonraki hafta
+  if (simdi >= bit) { bas.setDate(bas.getDate() + 7); bit.setDate(bit.getDate() + 7); }
+  return { bas, bit, aktif: simdi >= bas && simdi < bit };
+}
+
+function ciz() {
+  const simdi = new Date();
+  document.getElementById("saat").textContent =
+    `${GUNLER[simdi.getDay()]} • ${simdi.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`;
+
+  const dn = denemeBilgisi(simdi);
+  let evre, kalan, toplam, alt;
+  if (dn && dn.aktif) {
+    evre = `${ayar.deneme.ad} Denemesi`;
+    kalan = (dn.bit - simdi) / 1000; toplam = ayar.deneme.dk * 60;
+    alt = `Gerçek sınav süresi: ${ayar.deneme.dk} dakika • Bitiş ${dn.bit.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}<br>Kitapçığını aç, birlikte çözüyoruz.`;
+    document.body.className = "deneme";
+  } else {
+    // Döngü gece yarısına sabitlenir: yayın yeniden başlasa da süre kaymaz
+    const dongu = (ayar.odak + ayar.mola) * 60;
+    const gecen = (simdi.getHours()*3600 + simdi.getMinutes()*60 + simdi.getSeconds());
+    const icinde = gecen % dongu;
+    const oturumNo = Math.floor(gecen / dongu) + 1;
+    if (icinde < ayar.odak * 60) {
+      evre = "Odak"; kalan = ayar.odak*60 - icinde; toplam = ayar.odak*60; document.body.className = "";
+    } else {
+      evre = "Mola"; kalan = dongu - icinde; toplam = ayar.mola*60; document.body.className = "mola";
+    }
+    alt = `Bugünün ${oturumNo}. oturumu • ${ayar.odak} dk odak / ${ayar.mola} dk mola`;
+    if (dn) {
+      const kal = (dn.bas - simdi) / 1000;
+      alt += `<br>Sonraki ${ayar.deneme.ad} denemesi: ${GUNLER[dn.bas.getDay()]} ${ayar.deneme.bas}` +
+             (kal < 86400 ? ` (${sureYaz(kal)} sonra)` : "");
+    }
+  }
+  if (sonEvre && sonEvre !== evre) bip();
+  sonEvre = evre;
+  document.getElementById("evre").textContent = evre;
+  document.getElementById("sayac").textContent = sureYaz(kalan);
+  document.getElementById("ilerleme").style.width = (100 * (1 - kalan / toplam)).toFixed(2) + "%";
+  document.getElementById("altBilgi").innerHTML = alt;
+}
+
+// Sohbet: YouTube'un kendi sohbet penceresi. API anahtarı gerekmez.
+const prm = new URLSearchParams(location.search);
+const video = prm.get("video");
+if (video) {
+  const f = document.getElementById("sohbetCerceve");
+  f.src = `https://www.youtube.com/live_chat?v=${encodeURIComponent(video)}&embed_domain=${location.hostname}&dark_theme=1`;
+  f.style.display = ""; document.getElementById("sohbetYok").style.display = "none";
+}
+if (prm.get("sohbet") === "yok") document.querySelector(".yan").style.display = "none";
+
+function olcekle() {
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  const s = document.getElementById("sahne");
+  s.style.transform = `scale(${k})`;
+  s.style.left = (innerWidth - 1920 * k) / 2 + "px"; s.style.top = (innerHeight - 1080 * k) / 2 + "px";
+}
+addEventListener("resize", olcekle); olcekle();
+
+let ipucuNo = 0;
+setInterval(() => { ipucuNo = (ipucuNo + 1) % IPUCLARI.length; document.getElementById("ipucu").textContent = IPUCLARI[ipucuNo]; }, 120000);
+setInterval(ciz, 1000); ciz();
+</script>
+</body>
+</html>
