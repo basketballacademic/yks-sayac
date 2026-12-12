@@ -37,7 +37,11 @@
   .ipucu { font-size: 40px; font-weight: 600; text-align: center; color: #cbd5e1; margin-top: 22px; white-space: nowrap; }
 
   /* Dikey ekran (telefon) */
-  #sahne.dikey .ust { max-width: 1000px; }
+  #sahne.dikey .ust { max-width: 1000px; margin: 0; }
+  #sahne.dikey #blok { justify-content: space-between; }
+  #sahne.dikey .orta { display: contents; }
+  #sahne.dikey .evre, #sahne.dikey .sayac, #sahne.dikey .cubuk, #sahne.dikey .alt-bilgi, #sahne.dikey .ipucu { margin: 0; }
+  #sahne.dikey .alt-bilgi { line-height: 1.38; }
   #sahne.dikey .baslik { width: 100%; text-align: center; }
   #sahne.dikey .ayrac { display: block; font-size: 0; }
   #sahne.dikey .ipucu { white-space: normal; max-width: 900px; line-height: 1.25; }
@@ -214,8 +218,10 @@ function sayaciSigdir() {
   const alanG = gen * 0.88;
   const alanY = dikey ? Math.min(yuk, gen * 1.25) * 0.86 : yuk * 0.84;
   el.style.fontSize = (dikey ? 300 : 340) + "px";
-  blok.style.transform = "none";
+  blok.style.transform = "none"; blok.style.height = "auto";
   const k = Math.min(1, alanG / blok.offsetWidth, alanY / blok.offsetHeight);
+  // Dikeyde blok görünür alanın yüksekliğini doldursun: satırlar arası boşluk eşit dağılır
+  if (dikey && alanY / k > blok.offsetHeight) blok.style.height = alanY / k + "px";
   blok.style.transform = `scale(${k})`;
 }
 addEventListener("resize", olcekle); olcekle();
