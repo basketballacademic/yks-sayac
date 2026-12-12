@@ -24,7 +24,7 @@
   @keyframes nabiz { 50% { opacity: .3; } }
 
   .orta { position: absolute; left: 60px; top: 170px; width: 1180px; height: 760px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-  .evre { font-size: 52px; font-weight: 600; letter-spacing: 6px; text-transform: uppercase; opacity: .9; }
+  .evre { font-size: 52px; text-align: center; font-weight: 600; letter-spacing: 6px; text-transform: uppercase; opacity: .9; }
   .sayac { font-size: 300px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; text-shadow: 0 10px 60px rgba(0,0,0,.5); }
   .cubuk { width: 900px; height: 16px; background: rgba(255,255,255,.12); border-radius: 10px; overflow: hidden; margin-top: 20px; }
   .cubuk div { height: 100%; width: 0; background: linear-gradient(90deg, #60a5fa, #a78bfa); transition: width 1s linear; }
@@ -98,52 +98,105 @@ function bip() {
   } catch (e) {}
 }
 
-function denemeBilgisi(simdi) {
-  const d = ayar.deneme; if (!d) return null;
-  const [sa, dk] = d.bas.split(":").map(Number);
-  const bas = new Date(simdi); bas.setHours(sa, dk, 0, 0);
-  bas.setDate(bas.getDate() + ((d.gun - bas.getDay() + 7) % 7));
-  const bit = new Date(bas.getTime() + d.dk * 60000);
-  // Bugün deneme günü ve deneme bittiyse bir sonraki hafta
-  if (simdi >= bit) { bas.setDate(bas.getDate() + 7); bit.setDate(bit.getDate() + 7); }
-  return { bas, bit, aktif: simdi >= bas && simdi < bit };
+// GERÇEK ÖSYM SINAV OTURUMLARI (Türkiye saati). Bu gün ve saatlerde pomodoro yerine sınav sayacı çalışır.
+// 2027 YKS tarihleri ÖSYM 2027 takviminden. Saatler 2026 YKS ile aynı alındı; ÖSYM 2027 kılavuzunda değişirse burayı güncelle.
+const SINAVLAR = [
+  { ad: "2027 YKS • TYT", tarih: "2027-06-19", bas: "10:15", dk: 165 },
+  { ad: "2027 YKS • AYT", tarih: "2027-06-20", bas: "10:15", dk: 180 },
+  { ad: "2027 YKS • YDT", tarih: "2027-06-20", bas: "15:45", dk: 120 },
+];
+
+function saatKur(gun, hhmm) { const [s, d] = hhmm.split(":").map(Number); const t = new Date(gun); t.setHours(s, d, 0, 0); return t; }
+
+// Bugünün tüm oturumları: gerçek sınavlar + haftalık deneme
+function bugununOturumlari(simdi) {
+  const liste = [];
+  const bugun = `${simdi.getFullYear()}-${iki(simdi.getMonth() + 1)}-${iki(simdi.getDate())}`;
+  const gercek = (ayar.sinavlar || SINAVLAR).filter(s => s.tarih === bugun);
+  for (const s of gercek) {
+    const bas = saatKur(simdi, s.bas);
+    liste.push({ ad: s.ad, bas, bit: new Date(bas.getTime() + s.dk * 60000), dk: s.dk, gercek: true });
+  }
+  const d = ayar.deneme;
+  if (d && simdi.getDay() === d.gun) {
+    const bas = saatKur(simdi, d.bas), bit = new Date(bas.getTime() + d.dk * 60000);
+    // Gerçek sınavla çakışırsa gerçek sınav geçerli
+    if (!liste.some(o => bas < o.bit && bit > o.bas)) liste.push({ ad: `${d.ad} Denemesi`, bas, bit, dk: d.dk, gercek: false });
+  }
+  return liste.sort((a, b) => a.bas - b.bas);
 }
+
+function sonrakiOturum(simdi) {
+  let en = null;
+  for (const s of (ayar.sinavlar || SINAVLAR)) {
+    const bas = saatKur(new Date(s.tarih + "T00:00:00"), s.bas);
+    if (bas > simdi && (!en || bas < en.bas)) en = { ad: s.ad, bas, gercek: true };
+  }
+  const d = ayar.deneme;
+  if (d) {
+    const bas = saatKur(simdi, d.bas);
+    bas.setDate(bas.getDate() + ((d.gun - bas.getDay() + 7) % 7));
+    if (bas <= simdi) bas.setDate(bas.getDate() + 7);
+    if (!en || bas < en.bas) en = { ad: `${d.ad} denemesi`, bas, gercek: false };
+  }
+  return en;
+}
+
+const saatBasinaYuvarla = t => { const r = new Date(t); if (r.getMinutes() || r.getSeconds() || r.getMilliseconds()) { r.setMinutes(60, 0, 0); } return r; };
+const saatYaz = t => t.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+const tarihYaz = t => `${t.getDate()} ${t.toLocaleDateString("tr-TR", { month: "long" })} ${GUNLER[t.getDay()]}`;
 
 function ciz() {
   const simdi = new Date();
-  document.getElementById("saat").textContent =
-    `${GUNLER[simdi.getDay()]} • ${simdi.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`;
+  document.getElementById("saat").textContent = `${GUNLER[simdi.getDay()]} • ${saatYaz(simdi)}`;
 
-  const dn = denemeBilgisi(simdi);
-  let evre, kalan, toplam, alt;
-  if (dn && dn.aktif) {
-    evre = `${ayar.deneme.ad} Denemesi`;
-    kalan = (dn.bit - simdi) / 1000; toplam = ayar.deneme.dk * 60;
-    alt = `Gerçek sınav süresi: ${ayar.deneme.dk} dakika • Bitiş ${dn.bit.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}<br>Kitapçığını aç, birlikte çözüyoruz.`;
-    document.body.className = "deneme";
+  const oturumlar = bugununOturumlari(simdi);
+  const aktif = oturumlar.find(o => simdi >= o.bas && simdi < o.bit);
+  let evre, kalan, toplam, alt, sinif;
+
+  if (aktif) {
+    evre = aktif.ad; kalan = (aktif.bit - simdi) / 1000; toplam = aktif.dk * 60; sinif = "deneme";
+    alt = aktif.gercek
+      ? `Gerçek sınav günü, gerçek sınav saati • ${saatYaz(aktif.bas)} - ${saatYaz(aktif.bit)} (${aktif.dk} dk)<br>Sınava girenlere başarılar! Biz de aynı anda çözüyoruz.`
+      : `Gerçek sınav süresi: ${aktif.dk} dakika • Bitiş ${saatYaz(aktif.bit)}<br>Kitapçığını aç, birlikte çözüyoruz.`;
   } else {
-    // Döngü gece yarısına sabitlenir: yayın yeniden başlasa da süre kaymaz
-    const dongu = (ayar.odak + ayar.mola) * 60;
-    const gecen = (simdi.getHours()*3600 + simdi.getMinutes()*60 + simdi.getSeconds());
-    const icinde = gecen % dongu;
-    const oturumNo = Math.floor(gecen / dongu) + 1;
-    if (icinde < ayar.odak * 60) {
-      evre = "Odak"; kalan = ayar.odak*60 - icinde; toplam = ayar.odak*60; document.body.className = "";
+    // Son biten oturumdan sonraki ilk saat başına kadar mola, pomodoro o saat başında başlar
+    const biten = oturumlar.filter(o => o.bit <= simdi).pop();
+    const pomoBas = biten ? saatBasinaYuvarla(biten.bit) : saatKur(simdi, "00:00");
+    if (simdi < pomoBas) {
+      evre = "Mola"; kalan = (pomoBas - simdi) / 1000; toplam = (pomoBas - biten.bit) / 1000; sinif = "mola";
+      alt = `${biten.ad} bitti, tebrikler! • Pomodoro ${saatYaz(pomoBas)}'da başlıyor`;
     } else {
-      evre = "Mola"; kalan = dongu - icinde; toplam = ayar.mola*60; document.body.className = "mola";
+      const dongu = (ayar.odak + ayar.mola) * 60;
+      const gecen = Math.floor((simdi - pomoBas) / 1000);
+      const icinde = gecen % dongu;
+      const oturumNo = Math.floor(gecen / dongu) + 1;
+      if (icinde < ayar.odak * 60) { evre = "Odak"; kalan = ayar.odak * 60 - icinde; toplam = ayar.odak * 60; sinif = ""; }
+      else { evre = "Mola"; kalan = dongu - icinde; toplam = ayar.mola * 60; sinif = "mola"; }
+      alt = `Bugünün ${oturumNo}. ${biten ? "pomodorosu" : "oturumu"} • ${ayar.odak} dk odak / ${ayar.mola} dk mola`;
     }
-    alt = `Bugünün ${oturumNo}. oturumu • ${ayar.odak} dk odak / ${ayar.mola} dk mola`;
-    if (dn) {
-      const kal = (dn.bas - simdi) / 1000;
-      alt += `<br>Sonraki ${ayar.deneme.ad} denemesi: ${GUNLER[dn.bas.getDay()]} ${ayar.deneme.bas}` +
+    const sonraki = sonrakiOturum(simdi);
+    if (sonraki) {
+      const kal = (sonraki.bas - simdi) / 1000;
+      alt += `<br>Sonraki: ${sonraki.ad}, ${tarihYaz(sonraki.bas)} ${saatYaz(sonraki.bas)}` +
              (kal < 86400 ? ` (${sureYaz(kal)} sonra)` : "");
     }
   }
+  // Ana sınava geri sayım
+  const tyt = (ayar.sinavlar || SINAVLAR)[0];
+  if (tyt && !aktif) {
+    const hedef = new Date(tyt.tarih + "T00:00:00"), bugun = saatKur(simdi, "00:00");
+    const gun = Math.round((hedef - bugun) / 86400000);
+    const ad = tyt.ad.replace(/ •.*/, "");
+    if (gun > 0) alt += `<br><b>${ad}'ye ${gun} gün</b>`;
+    else if (gun === 0 && simdi < saatKur(simdi, tyt.bas)) alt += `<br><b>${ad} bugün! Başarılar!</b>`;
+  }
+  document.body.className = sinif;
   if (sonEvre && sonEvre !== evre) bip();
   sonEvre = evre;
   document.getElementById("evre").textContent = evre;
   document.getElementById("sayac").textContent = sureYaz(kalan);
-  document.getElementById("ilerleme").style.width = (100 * (1 - kalan / toplam)).toFixed(2) + "%";
+  document.getElementById("ilerleme").style.width = (100 * Math.min(1, Math.max(0, 1 - kalan / toplam))).toFixed(2) + "%";
   document.getElementById("altBilgi").innerHTML = alt;
 }
 
