@@ -7,7 +7,8 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #0b1220; }
-  #sahne { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 90px 140px; overflow: hidden; }
+  #sahne { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; }
+  #blok { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 50%; flex: none; }
   body {
     font-family: "Segoe UI", "Inter", system-ui, sans-serif;
     color: #f1f5f9;
@@ -18,7 +19,7 @@
   }
   body.mola { background: radial-gradient(1200px 800px at 20% 10%, #14532d 0%, transparent 60%), radial-gradient(1000px 700px at 90% 90%, #164e63 0%, transparent 60%), #0b1512; }
   body.deneme { background: radial-gradient(1200px 800px at 20% 10%, #7c2d12 0%, transparent 60%), radial-gradient(1000px 700px at 90% 90%, #4c0519 0%, transparent 60%), #160b0b; }
-  .ust { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 20px 28px; font-size: 44px; margin-bottom: 40px; }
+  .ust { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 14px 24px; font-size: 44px; margin-bottom: 24px; }
   .ust b { font-weight: 700; letter-spacing: 1px; }
   .rozet { background: rgba(255,255,255,.16); padding: 12px 30px; border-radius: 50px; white-space: nowrap; }
   .canli::before { content: ""; display: inline-block; width: 22px; height: 22px; background: #ef4444; border-radius: 50%; margin-right: 10px; animation: nabiz 1.6s infinite; }
@@ -26,31 +27,28 @@
 
   .orta { width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
   .evre { font-size: 96px; text-align: center; font-weight: 800; letter-spacing: 6px; text-transform: uppercase; line-height: 1.1; }
-  .sayac { font-size: 360px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: 0 10px 60px rgba(0,0,0,.5); white-space: nowrap; margin: 10px 0; }
-  .cubuk { width: 70%; height: 28px; background: rgba(255,255,255,.12); border-radius: 14px; overflow: hidden; margin-top: 20px; }
+  .sayac { font-size: 360px; line-height: .95; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: 0 10px 60px rgba(0,0,0,.5); white-space: nowrap; margin: 4px 0; }
+  .cubuk { width: 1300px; max-width: 100%; height: 28px; background: rgba(255,255,255,.12); border-radius: 14px; overflow: hidden; margin-top: 16px; }
   .cubuk div { height: 100%; width: 0; background: linear-gradient(90deg, #60a5fa, #a78bfa); transition: width 1s linear; }
   body.mola .cubuk div { background: linear-gradient(90deg, #4ade80, #22d3ee); }
   body.deneme .cubuk div { background: linear-gradient(90deg, #fb923c, #f43f5e); }
-  .alt-bilgi { margin-top: 30px; font-size: 52px; font-weight: 600; text-align: center; line-height: 1.35; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+  .alt-bilgi { margin-top: 22px; font-size: 52px; font-weight: 600; text-align: center; line-height: 1.28; white-space: nowrap; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
   .alt-bilgi b { color: #fde68a; }
-  .ipucu { font-size: 40px; font-weight: 600; text-align: center; color: #cbd5e1; margin-top: 40px; max-width: 100%; }
+  .ipucu { font-size: 40px; font-weight: 600; text-align: center; color: #cbd5e1; margin-top: 22px; white-space: nowrap; }
 
   /* Dikey ekran (telefon) */
-  #sahne.dikey { padding: 220px 80px; }
-  #sahne.dikey .ust { flex-direction: column; gap: 22px; font-size: 44px; text-align: center; }
-  #sahne.dikey .ust > div:first-child { display: flex; flex-direction: column; align-items: center; gap: 18px; }
-  #sahne.dikey .evre { font-size: 104px; }
-  #sahne.dikey .sayac { margin: 30px 0; }
-  #sahne.dikey .cubuk { width: 92%; height: 32px; }
-  #sahne.dikey .alt-bilgi { font-size: 50px; line-height: 1.45; margin-top: 50px; }
-  #sahne.dikey .ipucu { font-size: 42px; line-height: 1.35; }
+  #sahne.dikey .ust { max-width: 1000px; }
+  #sahne.dikey .baslik { width: 100%; text-align: center; }
+  #sahne.dikey .ayrac { display: block; font-size: 0; }
+  #sahne.dikey .ipucu { white-space: normal; max-width: 900px; line-height: 1.25; }
 </style>
 </head>
 <body>
-<div id="sahne">
+<div id="sahne"><div id="blok">
   <div class="ust">
-    <div><b>YKS • BİRLİKTE ÇALIŞALIM</b> <span class="rozet canli">7/24 CANLI</span></div>
-    <div id="saat" class="rozet"></div>
+    <b class="baslik">YKS • BİRLİKTE ÇALIŞALIM</b>
+    <span class="rozet canli">7/24 CANLI</span>
+    <span id="saat" class="rozet"></span>
   </div>
 
   <div class="orta">
@@ -61,7 +59,7 @@
   </div>
 
   <div class="ipucu" id="ipucu">Telefonunu uzağa koy. Sadece bir sonraki 50 dakikaya odaklan.</div>
-
+</div>
 </div>
 <script>
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
@@ -139,6 +137,7 @@ const saatBasinaYuvarla = t => { const r = new Date(t); if (r.getMinutes() || r.
 const saatYaz = t => t.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
 const tarihYaz = t => `${t.getDate()} ${t.toLocaleDateString("tr-TR", { month: "long" })} ${GUNLER[t.getDay()]}`;
 
+const AY = '<span class="ayrac"> • </span>';
 function ciz() {
   const simdi = new Date();
   document.getElementById("saat").textContent = `${GUNLER[simdi.getDay()]} • ${saatYaz(simdi)}`;
@@ -150,15 +149,15 @@ function ciz() {
   if (aktif) {
     evre = aktif.ad; kalan = (aktif.bit - simdi) / 1000; toplam = aktif.dk * 60; sinif = "deneme";
     alt = aktif.gercek
-      ? `Gerçek sınav günü, gerçek sınav saati • ${saatYaz(aktif.bas)} - ${saatYaz(aktif.bit)} (${aktif.dk} dk)<br>Sınava girenlere başarılar! Biz de aynı anda çözüyoruz.`
-      : `Gerçek sınav süresi: ${aktif.dk} dakika • Bitiş ${saatYaz(aktif.bit)}<br>Kitapçığını aç, birlikte çözüyoruz.`;
+      ? `Gerçek sınav saati${AY}${saatYaz(aktif.bas)} - ${saatYaz(aktif.bit)} (${aktif.dk} dk)<br>Sınava girenlere başarılar!`
+      : `Sınav süresi ${aktif.dk} dk${AY}Bitiş ${saatYaz(aktif.bit)}<br>Kitapçığını aç, birlikte çözüyoruz.`;
   } else {
     // Son biten oturumdan sonraki ilk saat başına kadar mola, pomodoro o saat başında başlar
     const biten = oturumlar.filter(o => o.bit <= simdi).pop();
     const pomoBas = biten ? saatBasinaYuvarla(biten.bit) : saatKur(simdi, "00:00");
     if (simdi < pomoBas) {
       evre = "Mola"; kalan = (pomoBas - simdi) / 1000; toplam = (pomoBas - biten.bit) / 1000; sinif = "mola";
-      alt = `${biten.ad} bitti, tebrikler! • Pomodoro ${saatYaz(pomoBas)}'da başlıyor`;
+      alt = `${biten.ad} bitti, tebrikler!${AY}Pomodoro ${saatYaz(pomoBas)}'da başlıyor`;
     } else {
       const dongu = (ayar.odak + ayar.mola) * 60;
       const gecen = Math.floor((simdi - pomoBas) / 1000);
@@ -166,12 +165,12 @@ function ciz() {
       const oturumNo = Math.floor(gecen / dongu) + 1;
       if (icinde < ayar.odak * 60) { evre = "Odak"; kalan = ayar.odak * 60 - icinde; toplam = ayar.odak * 60; sinif = ""; }
       else { evre = "Mola"; kalan = dongu - icinde; toplam = ayar.mola * 60; sinif = "mola"; }
-      alt = `Bugünün ${oturumNo}. ${biten ? "pomodorosu" : "oturumu"} • ${ayar.odak} dk odak / ${ayar.mola} dk mola`;
+      alt = `Bugünün ${oturumNo}. pomodorosu${AY}${ayar.odak} dk odak / ${ayar.mola} dk mola`;
     }
     const sonraki = sonrakiOturum(simdi);
     if (sonraki) {
       const kal = (sonraki.bas - simdi) / 1000;
-      alt += `<br>Sonraki: ${sonraki.ad}, ${tarihYaz(sonraki.bas)} ${saatYaz(sonraki.bas)}` +
+      alt += `<br>Sonraki: ${sonraki.ad}${AY}${tarihYaz(sonraki.bas)} ${saatYaz(sonraki.bas)}` +
              (kal < 86400 ? ` (${sureYaz(kal)} sonra)` : "");
     }
   }
@@ -208,18 +207,16 @@ function olcekle() {
 }
 // Sayaç rakamları ekrana sığacak en büyük boyutta
 function sayaciSigdir() {
-  const sahne = document.getElementById("sahne"), el = document.getElementById("sayac");
+  const sahne = document.getElementById("sahne"), blok = document.getElementById("blok"), el = document.getElementById("sayac");
   const dikey = sahne.classList.contains("dikey");
-  const gen = parseFloat(sahne.style.width) || 1920;
-  const pad = dikey ? 160 : 280;
-  let boy = 360;
-  el.style.fontSize = boy + "px";
-  const sigma = (gen - pad) * 0.95 / el.scrollWidth;
-  if (sigma < 1) { boy *= sigma; el.style.fontSize = boy + "px"; }
-  // Her şey güvenli alanın içine sığana kadar sayacı küçült
-  for (let i = 0; i < 30 && sahne.scrollHeight > sahne.clientHeight + 1 && boy > 80; i++) {
-    boy *= 0.93; el.style.fontSize = boy + "px";
-  }
+  const gen = parseFloat(sahne.style.width) || 1920, yuk = parseFloat(sahne.style.height) || 1080;
+  // Güvenli alan: dikey yayında YouTube görüntüyü ortadan 4:5 oranında kırpabiliyor, her şey o alana sığmalı
+  const alanG = gen * 0.88;
+  const alanY = dikey ? Math.min(yuk, gen * 1.25) * 0.86 : yuk * 0.84;
+  el.style.fontSize = (dikey ? 300 : 340) + "px";
+  blok.style.transform = "none";
+  const k = Math.min(1, alanG / blok.offsetWidth, alanY / blok.offsetHeight);
+  blok.style.transform = `scale(${k})`;
 }
 addEventListener("resize", olcekle); olcekle();
 
