@@ -33,7 +33,7 @@
   body.mola .cubuk div { background: linear-gradient(90deg, #4ade80, #22d3ee); }
   body.deneme .cubuk div { background: linear-gradient(90deg, #fb923c, #f43f5e); }
   .alt-bilgi { margin-top: 22px; font-size: 52px; font-weight: 600; text-align: center; line-height: 1.28; white-space: nowrap; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
-  .alt-bilgi b { color: #fde68a; }
+  .alt-bilgi b, .durum b, .ipucu b { color: #fde68a; }
   .ipucu { font-size: 40px; font-weight: 600; text-align: center; color: #cbd5e1; margin-top: 22px; white-space: nowrap; }
 
   /* Dikey ekran (telefon) */
@@ -45,6 +45,28 @@
   #sahne.dikey .baslik { width: 100%; text-align: center; }
   #sahne.dikey .ayrac { display: block; font-size: 0; }
   #sahne.dikey .ipucu { white-space: normal; max-width: 900px; line-height: 1.25; }
+
+  /* YATAY YAYIN DÜZENİ (16:9): solda büyük sayaç, sağda bilgi kartları */
+  .panel, .durum { display: none; }
+  #sahne.yatay #blok { display: grid; grid-template-columns: 1fr 600px; grid-template-rows: auto 1fr; column-gap: 70px; padding: 64px 90px 70px; transform: none !important; }
+  #sahne.yatay .ust { grid-column: 1 / 3; justify-content: flex-start; margin: 0 0 10px; font-size: 42px; }
+  #sahne.yatay .ust .baslik { margin-right: auto; }
+  #sahne.yatay .orta { align-items: center; justify-content: center; min-width: 0; }
+  #sahne.yatay .evre { font-size: 110px; }
+  #sahne.yatay .sayac { margin: 6px 0 10px; }
+  #sahne.yatay .cubuk { width: 100%; height: 30px; }
+  #sahne.yatay .alt-bilgi { display: none; }
+  #sahne.yatay .durum { display: block; margin-top: 34px; font-size: 50px; font-weight: 600; text-align: center; line-height: 1.3; }
+  #sahne.yatay .ipucu { display: none; }
+  #sahne.yatay .panel { display: flex; flex-direction: column; justify-content: center; gap: 30px; min-height: 0; }
+  .kartY { background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.12); border-radius: 30px; padding: 30px 38px; }
+  .kEtiket { font-size: 30px; font-weight: 700; letter-spacing: 3px; color: #cbd5e1; margin-bottom: 8px; }
+  .kBuyuk { font-size: 150px; font-weight: 800; line-height: 1.05; white-space: nowrap; color: #fde68a; font-variant-numeric: tabular-nums; }
+  .kBuyuk small { font-size: 60px; font-weight: 700; }
+  .kMetin { font-size: 48px; font-weight: 700; line-height: 1.2; }
+  .kMetin.kucuk { font-size: 38px; font-weight: 600; line-height: 1.3; }
+  .kAlt { font-size: 38px; font-weight: 600; color: #cbd5e1; margin-top: 8px; }
+  .yks { background: rgba(253,230,138,.10); border-color: rgba(253,230,138,.35); }
 </style>
 </head>
 <body>
@@ -60,22 +82,55 @@
     <div class="sayac" id="sayac">--:--</div>
     <div class="cubuk"><div id="ilerleme"></div></div>
     <div class="alt-bilgi" id="altBilgi"></div>
+    <div class="durum" id="durum"></div>
   </div>
 
+  <div class="panel">
+    <div class="kartY yks"><div class="kEtiket" id="yksEtiket">2027 YKS'ye</div><div class="kBuyuk"><span id="yksGun">—</span> <small id="yksBirim">gün</small></div></div>
+    <div class="kartY"><div class="kEtiket">SONRAKİ</div><div class="kMetin" id="sonrakiAd">—</div><div class="kAlt" id="sonrakiZaman"></div></div>
+    <div class="kartY ipucuKart"><div class="kEtiket">GÜNÜN SÖZÜ</div><div class="kMetin kucuk" id="ipucu2">Telefonunu uzağa koy. Sadece bir sonraki 50 dakikaya odaklan.</div></div>
+  </div>
   <div class="ipucu" id="ipucu">Telefonunu uzağa koy. Sadece bir sonraki 50 dakikaya odaklan.</div>
 </div>
 </div>
 <script>
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
-const IPUCLARI = [
-  "Telefonunu uzağa koy. Sadece bir sonraki oturuma odaklan.",
-  "Yanlış yaptığın soruları ayrı bir deftere yaz.",
-  "Molada ekrandan uzaklaş, su iç, biraz yürü.",
-  "Bugün bitirmek istediğin konuyu YouTube sohbetine yaz.",
-  "Paragraf her gün: az ama düzenli.",
-  "Deneme sonrası yanlış analizi, denemenin kendisi kadar önemli.",
+// GÜNÜN MOTİVASYON SÖZÜ: her gün sıradaki söz gösterilir
+const SOZLER = [
+  "Bugün yaptığın her soru, haziranda seni bir adım öne taşıyor.",
+  "Mükemmel gün diye bir şey yok. Sadece başlanan gün var.",
+  "Bir saat odaklanmak, beş saat masada oturmaktan değerlidir.",
+  "Yorulduğunda dinlen, ama vazgeçme.",
+  "Netlerin bir günde değil, her gün biraz artar.",
+  "Rakibin başkası değil, dünkü sensin.",
+  "Zor konu yoktur, henüz çözülmemiş soru vardır.",
+  "Disiplin, motivasyonun olmadığı günlerde seni masaya oturtandır.",
+  "Küçük adımlar, büyük sıralamalar getirir.",
+  "Bugün çalışmak istemiyorsan, sadece 50 dakika dene.",
+  "Yanlışların, en iyi öğretmenlerin.",
+  "Hedef koymak başlangıçtır, her gün yeniden seçmek ise yolun kendisi.",
+  "Haziran geldiğinde bugünkü sana teşekkür edeceksin.",
+  "Bir deneme kötü geçti diye yıl kötü geçmez.",
+  "Odaklandığın şey büyür.",
+  "Telefonu bırak, kitabı aç. Gerisi kendiliğinden gelir.",
+  "Sen çalışırken burada yalnız değilsin.",
+  "Hız değil, süreklilik kazandırır.",
+  "Bugünün işini yarına bırakma, yarının da kendi işi var.",
+  "Bir sayfa daha, bir soru daha.",
+  "Başarı, sıkıcı tekrarların toplamıdır.",
+  "Buraya kadar geldiysen devam edebilirsin.",
+  "Çalıştığın her konu, sınavda bir korku eksik demek.",
+  "Mola da çalışmanın bir parçası. Dinlen ve geri dön.",
+  "Hayal ettiğin bölüm, bugünkü emeğinin karşılığı olacak.",
+  "Zorlandığın an, öğrendiğin andır.",
+  "Plan yap, uygula, kontrol et, tekrarla.",
+  "Kimse ilk denemede usta olmadı.",
+  "Bugün kendine bir söz ver ve o sözü tut.",
+  "Her gün biraz, bazen çoktan iyidir.",
+  "Sonuç ne olursa olsun, verdiğin emek seninle kalır.",
 ];
-const sesAcik = new URLSearchParams(location.search).has("ses");
+const gununSozu = t => { const y = new Date(t.getFullYear(), 0, 1); return SOZLER[Math.floor((t - y) / 86400000) % SOZLER.length]; };
+const sesKapali = new URLSearchParams(location.search).has("sessiz");
 // AYARLAR (ayarlar.json ile aynı). Değiştirmek istersen sadece bu satırı düzenle:
 let ayar = { odak: 50, mola: 10 };
 // HAFTALIK DENEMELER: gerçek YKS düzeninde (gün: 0=Pazar ... 6=Cumartesi)
@@ -90,13 +145,21 @@ let sonEvre = "";
 const iki = n => String(n).padStart(2, "0");
 const sureYaz = sn => { sn = Math.max(0, Math.ceil(sn)); const s = Math.floor(sn/3600), d = Math.floor(sn%3600/60), k = sn%60; return s ? `${s}:${iki(d)}:${iki(k)}` : `${iki(d)}:${iki(k)}`; };
 
-function bip() {
-  if (!sesAcik) return;
+// Yumuşak zil: iki notalı, yavaş sönen ses. Kapatmak için adresin sonuna ?sessiz ekle.
+let sesBaglami = null;
+function bip(mola) {
+  if (sesKapali) return;
   try {
-    const c = new AudioContext(), o = c.createOscillator(), g = c.createGain();
-    o.frequency.value = 660; o.connect(g); g.connect(c.destination);
-    g.gain.setValueAtTime(.25, c.currentTime); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + 1.5);
-    o.start(); o.stop(c.currentTime + 1.5);
+    sesBaglami = sesBaglami || new AudioContext();
+    const c = sesBaglami; if (c.state === "suspended") c.resume();
+    const notalar = mola ? [784, 659] : [659, 880];
+    notalar.forEach((fr, i) => {
+      const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * 0.45;
+      o.type = "sine"; o.frequency.value = fr; o.connect(g); g.connect(c.destination);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+      o.start(t); o.stop(t + 2.3);
+    });
   } catch (e) {}
 }
 
@@ -154,26 +217,52 @@ const saatYaz = t => t.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2
 const tarihYaz = t => `${t.getDate()} ${t.toLocaleDateString("tr-TR", { month: "long" })} ${GUNLER[t.getDay()]}`;
 
 const AY = '<span class="ayrac"> • </span>';
+// Bugün toplam çalışma: gece yarısından şu ana kadar odak ve sınav dakikaları (dakikada bir hesaplanır)
+let calismaOnbellek = { dk: -1, toplam: 0 };
+function odakMi(t) {
+  const ot = bugununOturumlari(t);
+  if (ot.some(o => t >= o.bas && t < o.bit)) return true;
+  const biten = ot.filter(o => o.bit <= t).pop();
+  const pomoBas = biten ? saatBasinaYuvarla(biten.bit) : saatKur(t, "00:00");
+  if (t < pomoBas) return false;
+  return Math.floor((t - pomoBas) / 1000) % ((ayar.odak + ayar.mola) * 60) < ayar.odak * 60;
+}
+function bugunCalisilan(simdi) {
+  const dkNo = simdi.getHours() * 60 + simdi.getMinutes();
+  if (calismaOnbellek.dk !== dkNo) {
+    let n = 0; const bas = saatKur(simdi, "00:00").getTime();
+    for (let i = 0; i < dkNo; i++) if (odakMi(new Date(bas + i * 60000 + 30000))) n++;
+    calismaOnbellek = { dk: dkNo, toplam: n };
+  }
+  const n = calismaOnbellek.toplam;
+  return n >= 60 ? `${Math.floor(n / 60)} sa ${n % 60} dk` : `${n} dk`;
+}
+
 function ciz() {
   const simdi = new Date();
   document.getElementById("saat").textContent = `${GUNLER[simdi.getDay()]} • ${saatYaz(simdi)}`;
 
   const oturumlar = bugununOturumlari(simdi);
   const aktif = oturumlar.find(o => simdi >= o.bas && simdi < o.bit);
-  let evre, kalan, toplam, alt, sinif;
+  let evre, kalan, toplam, alt, sinif, durum = "", sonrakiAd = "—", sonrakiZaman = "";
 
   if (aktif) {
     evre = aktif.ad; kalan = (aktif.bit - simdi) / 1000; toplam = aktif.dk * 60; sinif = "deneme";
     alt = aktif.gercek
       ? `Gerçek sınav saati${AY}${saatYaz(aktif.bas)} - ${saatYaz(aktif.bit)} (${aktif.dk} dk)<br>Sınava girenlere başarılar!`
       : `Sınav süresi ${aktif.dk} dk${AY}Bitiş ${saatYaz(aktif.bit)}<br>Kitapçığını aç, birlikte çözüyoruz.`;
+    durum = aktif.gercek
+      ? `Gerçek sınav saati: ${saatYaz(aktif.bas)} - ${saatYaz(aktif.bit)}<br>Sınava girenlere başarılar!`
+      : `${aktif.dk} dk • Bitiş ${saatYaz(aktif.bit)}<br>Kitapçığını aç, birlikte çözüyoruz.`;
+    sonrakiAd = "Sınav sürüyor"; sonrakiZaman = `Bitiş ${saatYaz(aktif.bit)}`;
   } else {
     // Son biten oturumdan sonraki ilk saat başına kadar mola, pomodoro o saat başında başlar
     const biten = oturumlar.filter(o => o.bit <= simdi).pop();
     const pomoBas = biten ? saatBasinaYuvarla(biten.bit) : saatKur(simdi, "00:00");
     if (simdi < pomoBas) {
       evre = "Mola"; kalan = (pomoBas - simdi) / 1000; toplam = (pomoBas - biten.bit) / 1000; sinif = "mola";
-      alt = `${biten.ad} bitti, tebrikler!${AY}Pomodoro ${saatYaz(pomoBas)}'da başlıyor`;
+      alt = `${biten.ad} bitti, tebrikler!${AY}<b>Netlerini sohbete yaz!</b><br>Pomodoro ${saatYaz(pomoBas)}'da başlıyor`;
+      durum = `${biten.ad} bitti, tebrikler!<br><b>Netlerini sohbete yaz!</b><br>Pomodoro ${saatYaz(pomoBas)}'da başlıyor`;
     } else {
       const dongu = (ayar.odak + ayar.mola) * 60;
       const gecen = Math.floor((simdi - pomoBas) / 1000);
@@ -181,32 +270,53 @@ function ciz() {
       const oturumNo = Math.floor(gecen / dongu) + 1;
       if (icinde < ayar.odak * 60) { evre = "Odak"; kalan = ayar.odak * 60 - icinde; toplam = ayar.odak * 60; sinif = ""; }
       else { evre = "Mola"; kalan = dongu - icinde; toplam = ayar.mola * 60; sinif = "mola"; }
-      alt = `Bugünün ${oturumNo}. pomodorosu${AY}${ayar.odak} dk odak / ${ayar.mola} dk mola`;
+      const cal = bugunCalisilan(simdi);
+      alt = `Bugünün ${oturumNo}. pomodorosu • ${ayar.odak}/${ayar.mola}<br>Bugün toplam ${cal} çalışıldı`;
+      durum = `Bugünün ${oturumNo}. pomodorosu • ${ayar.odak}/${ayar.mola}<br>Bugün toplam ${cal} çalışıldı`;
     }
     const sonraki = sonrakiOturum(simdi);
     if (sonraki) {
       const kal = (sonraki.bas - simdi) / 1000;
+      sonrakiAd = sonraki.ad.replace(/ denemesi$/, " Denemesi");
+      sonrakiZaman = `${tarihYaz(sonraki.bas)} ${saatYaz(sonraki.bas)}` + (kal < 86400 ? ` • ${sureYaz(kal)} sonra` : "");
       alt += `<br>Sonraki: ${sonraki.ad}${AY}${tarihYaz(sonraki.bas)} ${saatYaz(sonraki.bas)}` +
              (kal < 86400 ? ` (${sureYaz(kal)} sonra)` : "");
     }
   }
   // Ana sınava geri sayım
-  const tyt = (ayar.sinavlar || SINAVLAR)[0];
-  if (tyt && !aktif) {
+  const liste = ayar.sinavlar || SINAVLAR, tyt = liste[0];
+  if (tyt) {
     const hedef = new Date(tyt.tarih + "T00:00:00"), bugun = saatKur(simdi, "00:00");
     const gun = Math.round((hedef - bugun) / 86400000);
     const ad = tyt.ad.replace(/ •.*/, "");
-    if (gun > 0) alt += `<br><b>${ad}'ye ${gun} gün</b>`;
-    else if (gun === 0 && simdi < saatKur(simdi, tyt.bas)) alt += `<br><b>${ad} bugün! Başarılar!</b>`;
+    const son = liste[liste.length - 1];
+    const sonBitis = new Date(saatKur(new Date(son.tarih + "T00:00:00"), son.bas).getTime() + son.dk * 60000);
+    const gunEl = document.getElementById("yksGun"), birimEl = document.getElementById("yksBirim");
+    document.getElementById("yksEtiket").textContent = gun > 0 ? `${ad}'ye` : ad;
+    if (gun > 0) { gunEl.textContent = gun; birimEl.style.display = ""; gunEl.style.fontSize = ""; }
+    else { gunEl.textContent = simdi < sonBitis ? "Sınav günü!" : "Tamamlandı"; birimEl.style.display = "none"; gunEl.style.fontSize = "84px"; }
+    if (!aktif) {
+      if (gun > 0) alt += `<br><b>${ad}'ye ${gun} gün</b>`;
+      else if (gun === 0 && simdi < saatKur(simdi, tyt.bas)) alt += `<br><b>${ad} bugün! Başarılar!</b>`;
+    }
   }
   document.body.className = sinif;
-  if (sonEvre && sonEvre !== evre) bip();
+  if (sonEvre && sonEvre !== evre) bip(evre === "Mola");
   sonEvre = evre;
   document.getElementById("evre").textContent = evre;
   const yazi = sureYaz(kalan), sayacEl = document.getElementById("sayac");
   if (sayacEl.textContent.length !== yazi.length) { sayacEl.textContent = yazi; sayaciSigdir(); } else sayacEl.textContent = yazi;
   document.getElementById("ilerleme").style.width = (100 * Math.min(1, Math.max(0, 1 - kalan / toplam))).toFixed(2) + "%";
   document.getElementById("altBilgi").innerHTML = alt;
+  const soz = gununSozu(simdi), ipEl = document.getElementById("ipucu");
+  if (ipEl.dataset.soz !== soz) {
+    ipEl.dataset.soz = soz;
+    ipEl.innerHTML = `<b>Günün sözü:</b> “${soz}”`;
+    document.getElementById("ipucu2").textContent = `“${soz}”`;
+  }
+  document.getElementById("durum").innerHTML = durum;
+  document.getElementById("sonrakiAd").textContent = sonrakiAd;
+  document.getElementById("sonrakiZaman").textContent = sonrakiZaman;
 }
 
 // Ekranı tam doldur: yatay ekranda 1920 genişlik, dikey ekranda 1080 genişlik tasarım
@@ -216,6 +326,7 @@ function olcekle() {
   const gen = dikey ? 1080 : 1920;
   const k = innerWidth / gen;
   sahne.classList.toggle("dikey", dikey);
+  sahne.classList.toggle("yatay", !dikey);
   sahne.style.width = gen + "px";
   sahne.style.height = innerHeight / k + "px";
   sahne.style.transform = `scale(${k})`;
@@ -226,6 +337,16 @@ function sayaciSigdir() {
   const sahne = document.getElementById("sahne"), blok = document.getElementById("blok"), el = document.getElementById("sayac");
   const dikey = sahne.classList.contains("dikey");
   const gen = parseFloat(sahne.style.width) || 1920, yuk = parseFloat(sahne.style.height) || 1080;
+  if (!dikey) {
+    // Yatay yayın: blok sahneyi tam kaplar, sayaç sol sütuna sığacak en büyük boyutta
+    blok.style.width = gen + "px"; blok.style.height = yuk + "px";
+    const orta = blok.querySelector(".orta");
+    let boy = Math.min(400, yuk * 0.37); el.style.fontSize = boy + "px";
+    const s1 = orta.clientWidth * 0.98 / el.scrollWidth; if (s1 < 1) { boy *= s1; el.style.fontSize = boy + "px"; }
+    for (let i = 0; i < 25 && orta.scrollHeight > orta.clientHeight + 1 && boy > 80; i++) { boy *= 0.94; el.style.fontSize = boy + "px"; }
+    return;
+  }
+  blok.style.width = "";
   // Güvenli alan: dikey yayında YouTube görüntüyü ortadan 4:5 oranında kırpabiliyor, her şey o alana sığmalı
   const alanG = gen * 0.88;
   const alanY = dikey ? Math.min(yuk, gen * 1.25) * 0.86 : yuk * 0.84;
@@ -238,8 +359,6 @@ function sayaciSigdir() {
 }
 addEventListener("resize", olcekle); olcekle();
 
-let ipucuNo = 0;
-setInterval(() => { ipucuNo = (ipucuNo + 1) % IPUCLARI.length; document.getElementById("ipucu").textContent = IPUCLARI[ipucuNo]; }, 120000);
 setInterval(ciz, 1000); ciz();
 </script>
 </body>
