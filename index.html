@@ -77,7 +77,14 @@ const IPUCLARI = [
 ];
 const sesAcik = new URLSearchParams(location.search).has("ses");
 // AYARLAR (ayarlar.json ile aynı). Değiştirmek istersen sadece bu satırı düzenle:
-let ayar = { odak: 50, mola: 10, deneme: { gun: 6, bas: "10:15", dk: 165, ad: "TYT" } };
+let ayar = { odak: 50, mola: 10 };
+// HAFTALIK DENEMELER: gerçek YKS düzeninde (gün: 0=Pazar ... 6=Cumartesi)
+const DENEMELER = [
+  { gun: 6, bas: "10:15", dk: 165, ad: "TYT" },
+  { gun: 0, bas: "10:15", dk: 180, ad: "AYT" },
+  { gun: 0, bas: "15:45", dk: 120, ad: "YDT" },
+];
+const haftalik = () => ayar.denemeler || DENEMELER;
 let sonEvre = "";
 
 const iki = n => String(n).padStart(2, "0");
@@ -112,11 +119,11 @@ function bugununOturumlari(simdi) {
     const bas = saatKur(simdi, s.bas);
     liste.push({ ad: s.ad, bas, bit: new Date(bas.getTime() + s.dk * 60000), dk: s.dk, gercek: true });
   }
-  const d = ayar.deneme;
-  if (d && simdi.getDay() === d.gun) {
+  for (const d of haftalik()) {
+    if (simdi.getDay() !== d.gun) continue;
     const bas = saatKur(simdi, d.bas), bit = new Date(bas.getTime() + d.dk * 60000);
     // Gerçek sınavla çakışırsa gerçek sınav geçerli
-    if (!liste.some(o => bas < o.bit && bit > o.bas)) liste.push({ ad: `${d.ad} Denemesi`, bas, bit, dk: d.dk, gercek: false });
+    if (!liste.some(o => o.gercek && bas < o.bit && bit > o.bas)) liste.push({ ad: `${d.ad} Denemesi`, bas, bit, dk: d.dk, gercek: false });
   }
   return liste.sort((a, b) => a.bas - b.bas);
 }
@@ -127,11 +134,16 @@ function sonrakiOturum(simdi) {
     const bas = saatKur(new Date(s.tarih + "T00:00:00"), s.bas);
     if (bas > simdi && (!en || bas < en.bas)) en = { ad: s.ad, bas, gercek: true };
   }
-  const d = ayar.deneme;
-  if (d) {
+  const gercekler = (ayar.sinavlar || SINAVLAR).map(s => {
+    const b = saatKur(new Date(s.tarih + "T00:00:00"), s.bas); return { b, e: new Date(b.getTime() + s.dk * 60000) };
+  });
+  for (const d of haftalik()) {
     const bas = saatKur(simdi, d.bas);
     bas.setDate(bas.getDate() + ((d.gun - bas.getDay() + 7) % 7));
     if (bas <= simdi) bas.setDate(bas.getDate() + 7);
+    // Gerçek sınavla çakışan haftalık denemeyi bir hafta sonrasına at
+    const bit = () => new Date(bas.getTime() + d.dk * 60000);
+    while (gercekler.some(g => bas < g.e && bit() > g.b)) bas.setDate(bas.getDate() + 7);
     if (!en || bas < en.bas) en = { ad: `${d.ad} denemesi`, bas, gercek: false };
   }
   return en;
